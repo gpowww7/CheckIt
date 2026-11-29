@@ -1229,7 +1229,7 @@ body.pqdrag,body.pqdrag *{cursor:grabbing!important}
     </div>
     <nav class="views" aria-label="Sections"><button data-v="next">Up next</button><button data-v="library">Library</button><button data-v="diary">Diary</button><button data-v="browse">Browse</button></nav>
     <details class="menu" id="menu"><summary>More</summary><div>
-      <button data-m="bulk">Add past favorites</button><button data-m="lbx">Import from Letterboxd</button><button data-m="export">Export backup</button><button data-m="import">Import backup</button><button data-m="settings">Settings</button><button data-m="account" hidden>Sign in to sync</button><small class="ver">Version 2026.11.28-3</small>
+      <button data-m="bulk">Add past favorites</button><button data-m="lbx">Import from Letterboxd</button><button data-m="export">Export backup</button><button data-m="import">Import backup</button><button data-m="settings">Settings</button><button data-m="account" hidden>Sign in to sync</button><small class="ver">Version 2026.11.28-4</small>
     </div></details>
   </div>
 </header>
@@ -4154,7 +4154,7 @@ async function spCmd(path,method){try{return await spApi(path,{method})}catch(e)
   if(dv?.is_restricted)throw{...e,dev:dv.name||'that device'};
   let id=dv?.id;if(!id){const D=(await spApi('/me/player/devices')).devices||[];id=(D.find(x=>x.is_active&&!x.is_restricted)||D.find(x=>!x.is_restricted))?.id}
   if(!id)throw e;return await spApi(path+(path.includes('?')?'&':'?')+'device_id='+encodeURIComponent(id),{method})}}
-function spCmdErr(e){if(e?.dev)toast(`Spotify can’t be controlled on ${e.dev} from here`);
+function spCmdErr(e){if(e?.dev||/restricted device/i.test(e?.msg||''))toast(`Spotify won’t take changes from other apps on ${e.dev||'the device it’s playing on'}. In Spotify, switch playback to this phone or computer, then try again.`);
   else if(e?.st===403)toast(e.reason==='PREMIUM_REQUIRED'||/premium/i.test(e.msg||'')?'Spotify controls need Premium':`Spotify said no${e.msg?': '+e.msg:''}${e.reason&&!/restriction/i.test(e.msg||'')?' ('+e.reason+')':''}`);
   else if(e?.st===404)toast('Spotify isn’t playing on any device right now');else if(e?.st===429)toast('Spotify is busy. Try again in a moment');else toast('Spotify didn’t respond. Try again')}
 /* spotify thread, -14: tap the artist name on an album or song page (or a browse preview) to open an artist page in the drawer:
@@ -4450,7 +4450,11 @@ const rmU=(a,u)=>{const i=a.findIndex(x=>x.u===u);if(i>=0)a.splice(i,1);return i
 const pqMs=ms=>{const s=Math.round((ms||0)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function pqMin(t,alb){const al=t.album||alb||{},im=al.images||[],I=im.length>1?[im[0],im[im.length-1]]:im.slice(0,1);
   return{uri:t.uri,id:t.id,name:(t.name||'').replace(/\s+-\s+((\d{4} )?(digital )?remaster(ed)?( \d{4})?( version)?)$/i,''),artists:(t.artists||[]).map(a=>({name:a.name})),album:{id:al.id||'',name:al.name||'',images:I.map(x=>({url:x.url}))},duration_ms:t.duration_ms||0}}
-async function spDev(go){try{return await go()}catch(e){if(e.st!==404)throw e;const D=(await spApi('/me/player/devices')).devices||[];const d=D.find(x=>x.is_active&&!x.is_restricted)||D.find(x=>!x.is_restricted);if(!d)throw{st:404};return await go(d.id)}}
+async function spDev(go){try{return await go()}catch(e){
+  if(e.st===403){let pl=null;try{pl=await spApi('/me/player?market='+spMk())}catch(_){}const dv=pl?.device;/* spotify thread: say which device refuses, or retry once naming the active one */
+    const dn=dv?.name||'the device Spotify is playing on';if(dv?.is_restricted)throw{...e,dev:dn};
+    if(!dv?.id)throw/restricted device/i.test(e.msg||'')?{...e,dev:dn}:e;try{return await go(dv.id)}catch(e2){throw/restricted device/i.test(e2.msg||'')?{...e2,dev:dn}:e2}}
+  if(e.st!==404)throw e;const D=(await spApi('/me/player/devices')).devices||[];const d=D.find(x=>x.is_active&&!x.is_restricted)||D.find(x=>!x.is_restricted);if(!d)throw{st:404};return await go(d.id)}}
 function pqErr(e){if(e?.st===401){spSet(null);spLogin(null);return}spCmdErr(e)}
 function pqReady(){if(!st.spc){spSetup();return false}if(!spA().rt){spLogin(null);return false}return true}
 
