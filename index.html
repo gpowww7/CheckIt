@@ -902,10 +902,10 @@ img.mo-ld.mo-in{opacity:1;transform:none}
 #mo-ambt[data-t=show]::before{background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px)}
 #mo-ambt[data-t=show]::after{inset:auto 0;top:0;height:28vh;background:linear-gradient(transparent,rgba(255,255,255,.022),transparent);animation:moAroll 8s linear infinite}
 @keyframes moAroll{from{transform:translateY(-30vh)}to{transform:translateY(110vh)}}
-#mo-amb[data-t=movie]::before{background:radial-gradient(55% 95% at 50% -12%,rgba(255,214,150,.18),transparent 72%)}
-#mo-amb[data-t=movie]::after{background:radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(25,12,0,.5))}
+#mo-amb[data-t=movie]::before{background:radial-gradient(55% 95% at 50% -12%,rgba(255,214,150,.08),transparent 72%)}
+#mo-amb[data-t=movie]::after{background:radial-gradient(ellipse at 50% 40%,transparent 50%,rgba(25,12,0,.22))}
 #mo-ambt[data-t=movie]::before{inset:-64px;background:var(--mo-grain) 0 0/128px 128px;opacity:.07;animation:moGrain .48s steps(4) infinite}
-#mo-ambt[data-t=movie]::after{background:rgba(255,236,200,.025);animation:moFlick 2.4s steps(1) infinite}
+#mo-ambt[data-t=movie]::after{background:none;animation:none}
 @keyframes moGrain{25%{transform:translate(-31px,17px)}50%{transform:translate(23px,-41px)}75%{transform:translate(-13px,-29px)}100%{transform:translate(37px,11px)}}
 @keyframes moFlick{0%,100%{opacity:1}13%{opacity:.3}17%{opacity:1}61%{opacity:.6}64%{opacity:1}}
 #mo-amb[data-t=music]::after{background:radial-gradient(60vmax 60vmax at 88% 108%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 70%)}
@@ -926,8 +926,8 @@ body.mo-glitch #view{animation:moGlitch .24s steps(3) 1}
 @media(prefers-reduced-motion:reduce){#mo-eco,#mo-burst{display:none}}
 #mo-ecot{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:25;transition:opacity .6s ease}
 #mo-grade{position:fixed;inset:0;pointer-events:none;z-index:24;opacity:0;transition:opacity .6s ease;background:#a8743a;mix-blend-mode:color;color:#ff6fb5}
-body.mo-live[data-world=movie] #mo-grade{opacity:.26}
-#mo-ambt[data-t=movie]::before{opacity:.13}
+body.mo-live[data-world=movie] #mo-grade{opacity:.06}
+#mo-ambt[data-t=movie]::before{opacity:.035;animation:none}
 #mo-ambt[data-t=game]::before{background:repeating-linear-gradient(90deg,rgba(255,0,60,.035) 0 1px,rgba(0,255,120,.03) 1px 2px,rgba(0,120,255,.035) 2px 3px)}
 #mo-hud{position:fixed;left:20px;bottom:18px;z-index:26;display:flex;gap:14px;align-items:baseline;font:700 13px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;color:#ffe66d;text-shadow:2px 2px 0 #ff3d7f;pointer-events:none;transform-origin:0 100%}
 #mo-hud b{color:#4df0ff;animation:moBlink 1s steps(1) infinite}#mo-hud i{font-style:normal;color:#fff}
@@ -5098,19 +5098,19 @@ const eLo=(W,H)=>{const w=Math.ceil(W/8),h=Math.ceil(H/8);if(ELO.width!==w||ELO.
 const eVig=(col,inner)=>{const k=col+inner;if(EVIG[k])return EVIG[k];const c=document.createElement('canvas');c.width=c.height=128;const d=c.getContext('2d'),g=d.createRadialGradient(64,64,64*inner,64,64,64*1.42);g.addColorStop(0,eA(col,0));g.addColorStop(1,eA(col,1));d.fillStyle=g;d.fillRect(0,0,128,128);return EVIG[k]=c};
 const ECOD2={
   movie(x,W,H,t,dt,ds,o){const sy=scrollY;if(t>ECO.flT){ECO.flT=t+1/24;ECO.fl=ER();
-      ECO.specks=ER()<.55?Array.from({length:1+ER()*7|0},()=>({x:ER()*W,y:ER()*H,r:ER()*2.4+.4,wh:ER()<.3})):[];
-      if(!ECO.hair&&ER()<.03)ECO.hair={x:ER()*W,y:ER()*H,a:ER()*6,l:30+ER()*70,n:2+ER()*4|0};else if(ECO.hair&&--ECO.hair.n<=0)ECO.hair=null;
+      ECO.specks=ER()<.12?Array.from({length:1+ER()*2|0},()=>({x:ER()*W,y:ER()*H,r:ER()*2.4+.4,wh:ER()<.3})):[];
+      if(!ECO.hair&&ER()<.004)ECO.hair={x:ER()*W,y:ER()*H,a:ER()*6,l:30+ER()*70,n:2+ER()*4|0};else if(ECO.hair&&--ECO.hair.n<=0)ECO.hair=null;
       if(!ECO.scr||ER()<.03)ECO.scr=Array.from({length:ER()*3|0},()=>({x:ER()*W,v:(ER()-.5)*60}))}
-    let g=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.75);g.addColorStop(0,`rgba(255,214,150,${(.1+ECO.fl*.04).toFixed(3)})`);g.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
-    o.fillStyle=ECO.fl<.12?'rgba(0,0,0,.07)':`rgba(255,236,205,${(ECO.fl*.045).toFixed(3)})`;o.fillRect(0,0,W,H);
-    o.globalAlpha=.55;o.drawImage(eVig('#140a00',.5),0,0,W,H);o.globalAlpha=1;
-    for(const p of ECO.specks){o.fillStyle=p.wh?'rgba(255,245,225,.6)':'rgba(12,8,4,.7)';o.beginPath();o.ellipse(p.x,p.y,p.r,p.r*(.6+ER()*.6),ER()*3,0,7);o.fill()}
-    if(ECO.hair){const h=ECO.hair;o.strokeStyle='rgba(10,6,2,.6)';o.lineWidth=1;o.beginPath();o.moveTo(h.x,h.y);o.bezierCurveTo(h.x+Math.cos(h.a)*h.l,h.y+Math.sin(h.a)*h.l*.4,h.x-h.l*.3,h.y+h.l*.8,h.x+h.l*.5,h.y+h.l);o.stroke()}
-    for(const s of ECO.scr){s.x+=s.v*dt+(ER()-.5)*2;o.fillStyle='rgba(255,245,225,.16)';o.fillRect(s.x,0,1,H)}
-    if(t>ECO.nextCue){ECO.cueEnd=t+.42;ECO.nextCue=t+16+ER()*14}if(t<(ECO.cueEnd||0)){const cx=W-(W<700?44:90),cy=W<700?120:110,r=W<700?14:20;o.fillStyle='rgba(10,6,2,.75)';o.beginPath();o.arc(cx,cy,r,0,7);o.fill();o.strokeStyle='rgba(255,240,210,.35)';o.lineWidth=2;o.beginPath();o.arc(cx,cy,r*.62,0,7);o.stroke()}
-    if(ECO.sv>22){const y=(t*1400)%(H+40)-20;o.fillStyle='rgba(0,0,0,.55)';o.fillRect(0,y,W,8)}
-    const sw=W<700?9:26,hw=sw*.52,hh=sw*.38,pit=sw*.95,off=-((sy*.9+t*4)%pit);
-    [0,W-sw].forEach(x0=>{o.fillStyle='rgba(14,10,6,.94)';o.fillRect(x0,0,sw,H);o.fillStyle='rgba(236,222,192,.85)';for(let y=off;y<H+pit;y+=pit){o.beginPath();o.roundRect?o.roundRect(x0+(sw-hw)/2,y,hw,hh,hh*.3):o.rect(x0+(sw-hw)/2,y,hw,hh);o.fill()}
+    let g=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.max(W,H)*.75);g.addColorStop(0,'rgba(255,214,150,.045)');g.addColorStop(1,'rgba(255,214,150,0)');x.fillStyle=g;x.fillRect(0,0,W,H);
+    
+    o.globalAlpha=.18;o.drawImage(eVig('#140a00',.5),0,0,W,H);o.globalAlpha=1;
+    for(const p of ECO.specks){o.fillStyle=p.wh?'rgba(255,245,225,.22)':'rgba(12,8,4,.25)';o.beginPath();o.ellipse(p.x,p.y,p.r,p.r*(.6+ER()*.6),ER()*3,0,7);o.fill()}
+    if(ECO.hair){const h=ECO.hair;o.strokeStyle='rgba(10,6,2,.22)';o.lineWidth=1;o.beginPath();o.moveTo(h.x,h.y);o.bezierCurveTo(h.x+Math.cos(h.a)*h.l,h.y+Math.sin(h.a)*h.l*.4,h.x-h.l*.3,h.y+h.l*.8,h.x+h.l*.5,h.y+h.l);o.stroke()}
+    for(const s of ECO.scr){s.x+=s.v*dt+(ER()-.5)*2;o.fillStyle='rgba(255,245,225,.035)';o.fillRect(s.x,0,1,H)}
+    if(t>ECO.nextCue){ECO.cueEnd=t+.42;ECO.nextCue=t+16+ER()*14}if(t<(ECO.cueEnd||0)){const cx=W-(W<700?44:90),cy=W<700?120:110,r=W<700?14:20;o.fillStyle='rgba(10,6,2,.25)';o.beginPath();o.arc(cx,cy,r,0,7);o.fill();o.strokeStyle='rgba(255,240,210,.35)';o.lineWidth=2;o.beginPath();o.arc(cx,cy,r*.62,0,7);o.stroke()}
+    
+    const sw=W<700?6:14,hw=sw*.52,hh=sw*.38,pit=sw*.95,off=-((sy*.9+t*4)%pit);
+    [0,W-sw].forEach(x0=>{o.fillStyle='rgba(14,10,6,.55)';o.fillRect(x0,0,sw,H);o.fillStyle='rgba(236,222,192,.32)';for(let y=off;y<H+pit;y+=pit){o.beginPath();o.roundRect?o.roundRect(x0+(sw-hw)/2,y,hw,hh,hh*.3):o.rect(x0+(sw-hw)/2,y,hw,hh);o.fill()}
       o.fillStyle='rgba(255,200,120,.08)';o.fillRect(x0===0?sw:x0-2,0,2,H)})},
   music(x,W,H,t,dt,ds,o){const acc=eAcc(),bt=60/96,ph=(t%bt)/bt,pulse=Math.exp(-ph*5),dir=ds<0?-1:1;ECO.rot+=dt*(1.2+Math.min(6,ECO.sv*.2))*dir;
     if(t>(ECO.colT||0)){ECO.colT=t+2.5;ECO.cols=moCols()}const cols=ECO.cols||['rgb(255,111,181)'];
